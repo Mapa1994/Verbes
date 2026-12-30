@@ -1,0 +1,341 @@
+/* The verb list. To add a verb, copy a block and change it. Everything else
+   (all 36 forms, irregular flags, explanations) is worked out from these fields:
+
+   pres  six present forms              subj  six subjunctive forms
+   pp    past participle                aux   "être" if it takes être (default avoir)
+   imp   imparfait stem                 fut   futur / conditionnel stem
+   ex    six example sentences, in tense order (optional). ~ is the subject, _ the gap.
+         They must work for every person: no possessives, no adjectives that agree. */
+var VERBS = [
+{ inf:"parler", en:"to speak", pres:"parle parles parle parlons parlez parlent", subj:"parle parles parle parlions parliez parlent", pp:"parlé", imp:"parl", fut:"parler", ex:[
+  "En ce moment, ~ _ avec le médecin.",
+  "Hier, ~ _ avec le médecin pendant dix minutes.",
+  "À l’époque, ~ _ français tous les jours.",
+  "Un jour, ~ _ très bien français.",
+  "Si c’était nécessaire, ~ _ au directeur.",
+  "Il faut que ~ _ plus lentement."]},
+{ inf:"aimer", en:"to like, love", pres:"aime aimes aime aimons aimez aiment", subj:"aime aimes aime aimions aimiez aiment", pp:"aimé", imp:"aim", fut:"aimer", ex:[
+  "En ce moment, ~ _ beaucoup cette chanson.",
+  "Hier soir, ~ _ le film dès la première minute.",
+  "Avant, ~ _ le chocolat, mais plus maintenant.",
+  "Demain, à Paris, ~ _ sûrement la vue de la tour Eiffel.",
+  "S’il y avait moins de bruit, ~ _ ce quartier.",
+  "Le chef est content que ~ _ ce plat."]},
+{ inf:"trouver", en:"to find", pres:"trouve trouves trouve trouvons trouvez trouvent", subj:"trouve trouves trouve trouvions trouviez trouvent", pp:"trouvé", imp:"trouv", fut:"trouver", ex:[
+  "En ce moment, ~ _ le travail difficile.",
+  "Hier, ~ _ un billet de 20 euros dans la rue.",
+  "Avant, ~ _ toujours une place ici, mais plus maintenant.",
+  "L’année prochaine, ~ _ un meilleur travail.",
+  "S’il y avait un plan, ~ _ facilement le chemin.",
+  "Il faut que ~ _ une solution."]},
+{ inf:"finir", en:"to finish", pres:"finis finis finit finissons finissez finissent", subj:"finisse finisses finisse finissions finissiez finissent", pp:"fini", imp:"finiss", fut:"finir", ex:[
+  "En ce moment, ~ _ tous les jours à 18 h.",
+  "Hier, ~ _ le travail à 18 h.",
+  "À l’époque, ~ _ toujours les cours à midi.",
+  "Demain, ~ _ le rapport avant midi.",
+  "Si les réunions étaient plus courtes, ~ _ plus tôt.",
+  "Il faut que ~ _ ce livre avant lundi."]},
+{ inf:"attendre", en:"to wait", pres:"attends attends attend attendons attendez attendent", subj:"attende attendes attende attendions attendiez attendent", pp:"attendu", imp:"attend", fut:"attendr", ex:[
+  "En ce moment, ~ _ le bus.",
+  "Hier, ~ _ le bus pendant une heure.",
+  "Hier, ~ _ le bus quand il a commencé à pleuvoir.",
+  "Demain, ~ _ devant le cinéma à 20 h.",
+  "Si le train avait du retard, ~ _ à la gare.",
+  "Il vaut mieux que ~ _ ici."]},
+{ inf:"être", en:"to be", pres:"suis es est sommes êtes sont", subj:"sois sois soit soyons soyez soient", pp:"été", imp:"ét", fut:"ser", ex:[
+  "En ce moment, ~ _ à la maison.",
+  "L’an dernier, ~ _ en vacances pendant deux semaines.",
+  "Hier à 20 h, ~ _ à la maison quand le téléphone a sonné.",
+  "Demain, ~ _ à Paris.",
+  "S’il faisait beau, ~ _ à la plage.",
+  "Il faut que ~ _ à l’heure."]},
+{ inf:"avoir", en:"to have", pres:"ai as a avons avez ont", subj:"aie aies ait ayons ayez aient", pp:"eu", imp:"av", fut:"aur", ex:[
+  "En ce moment, ~ _ beaucoup de travail.",
+  "Hier, ~ _ un accident de vélo.",
+  "À l’époque, ~ _ les cheveux longs.",
+  "L’année prochaine, ~ _ plus de temps libre.",
+  "Si le travail finissait plus tôt, ~ _ plus de temps.",
+  "Il faut que ~ _ un passeport valide."]},
+{ inf:"aller", en:"to go", pres:"vais vas va allons allez vont", subj:"aille ailles aille allions alliez aillent", pp:"allé", aux:"être", imp:"all", fut:"ir", ex:[
+  "En ce moment, ~ _ au travail à pied.",
+  "Samedi dernier, ~ _ au cinéma.",
+  "Avant, ~ _ à la piscine tous les lundis.",
+  "L’été prochain, ~ _ en France.",
+  "S’il faisait beau, ~ _ à la plage.",
+  "Il faut que ~ _ chez le médecin."]},
+{ inf:"faire", en:"to do, make", pres:"fais fais fait faisons faites font", subj:"fasse fasses fasse fassions fassiez fassent", pp:"fait", imp:"fais", fut:"fer", ex:[
+  "En ce moment, ~ _ la cuisine.",
+  "Hier, ~ _ un gâteau au chocolat.",
+  "Avant, ~ _ du sport tous les jours.",
+  "Demain, ~ _ les courses.",
+  "S’il y avait de la neige, ~ _ du ski.",
+  "Il faut que ~ _ attention."]},
+{ inf:"dire", en:"to say", pres:"dis dis dit disons dites disent", subj:"dise dises dise disions disiez disent", pp:"dit", imp:"dis", fut:"dir", ex:[
+  "En ce moment, ~ _ toujours la même chose.",
+  "Hier, ~ _ la vérité à la police.",
+  "Avant, ~ _ toujours bonjour aux voisins.",
+  "Demain, ~ _ la vérité à tout le monde.",
+  "Si c’était faux, ~ _ non.",
+  "Il faut que ~ _ la vérité."]},
+{ inf:"pouvoir", en:"can, may", pres:"peux peux peut pouvons pouvez peuvent", subj:"puisse puisses puisse puissions puissiez puissent", pp:"pu", imp:"pouv", fut:"pourr", ex:[
+  "En ce moment, ~ _ travailler à la maison.",
+  "Hier, après deux heures d’attente, ~ _ enfin entrer.",
+  "Avant, ~ _ manger ici tous les midis, mais c’est fermé maintenant.",
+  "Demain, ~ _ visiter le musée.",
+  "Si le magasin était ouvert, ~ _ acheter du pain.",
+  "La porte est ouverte pour que ~ _ entrer."]},
+{ inf:"vouloir", en:"to want", pres:"veux veux veut voulons voulez veulent", subj:"veuille veuilles veuille voulions vouliez veuillent", pp:"voulu", imp:"voul", fut:"voudr", ex:[
+  "En ce moment, ~ _ rester à la maison.",
+  "Tout à coup, hier soir, ~ _ partir.",
+  "À l’époque, ~ _ habiter à Paris.",
+  "Demain, quand il fera froid, ~ _ rentrer.",
+  "Si c’était possible, ~ _ changer de travail.",
+  "C’est dommage que ~ _ partir si tôt."]},
+{ inf:"devoir", en:"must, have to", pres:"dois dois doit devons devez doivent", subj:"doive doives doive devions deviez doivent", pp:"dû", imp:"dev", fut:"devr", ex:[
+  "En ce moment, ~ _ travailler le samedi.",
+  "Hier, à cause de la grève, ~ _ rentrer à pied.",
+  "À l’époque, ~ _ porter un uniforme à l’école.",
+  "Demain, ~ _ partir très tôt.",
+  "Si le bus ne passait plus, ~ _ prendre un taxi.",
+  "C’est dommage que ~ _ déjà partir."]},
+{ inf:"savoir", en:"to know", pres:"sais sais sait savons savez savent", subj:"sache saches sache sachions sachiez sachent", pp:"su", imp:"sav", fut:"saur", ex:[
+  "Maintenant, ~ _ conjuguer ce verbe.",
+  "Hier, en voyant la lettre, ~ _ tout de suite la vérité.",
+  "À l’époque, ~ _ jouer du piano.",
+  "Demain, ~ _ enfin la réponse.",
+  "Si la question était plus facile, ~ _ répondre.",
+  "Il faut que ~ _ la vérité."]},
+{ inf:"voir", en:"to see", pres:"vois vois voit voyons voyez voient", subj:"voie voies voie voyions voyiez voient", pp:"vu", imp:"voy", fut:"verr", ex:[
+  "En ce moment, ~ _ souvent les voisins.",
+  "Hier, ~ _ un très bon film.",
+  "Avant, ~ _ les voisins tous les jours.",
+  "Demain, ~ _ la mer pour la première fois.",
+  "Si le ciel était clair, ~ _ les montagnes.",
+  "Il faut que ~ _ ce film."]},
+{ inf:"venir", en:"to come", pres:"viens viens vient venons venez viennent", subj:"vienne viennes vienne venions veniez viennent", pp:"venu", aux:"être", imp:"ven", fut:"viendr", ex:[
+  "En ce moment, ~ _ ici tous les jours.",
+  "Hier, ~ _ en train.",
+  "Avant, ~ _ ici tous les étés.",
+  "Demain, ~ _ à 8 h.",
+  "S’il y avait un train direct, ~ _ plus souvent.",
+  "Il faut que ~ _ à la fête."]},
+{ inf:"prendre", en:"to take", pres:"prends prends prend prenons prenez prennent", subj:"prenne prennes prenne prenions preniez prennent", pp:"pris", imp:"pren", fut:"prendr", ex:[
+  "En ce moment, ~ _ le métro tous les matins.",
+  "Hier, ~ _ un taxi pour rentrer.",
+  "Avant, ~ _ le bus tous les matins.",
+  "Demain, ~ _ le train de 9 h.",
+  "S’il pleuvait, ~ _ un parapluie.",
+  "Il faut que ~ _ une décision."]},
+{ inf:"mettre", en:"to put", pres:"mets mets met mettons mettez mettent", subj:"mette mettes mette mettions mettiez mettent", pp:"mis", imp:"mett", fut:"mettr", ex:[
+  "En ce moment, ~ _ une heure pour aller au travail.",
+  "Hier, ~ _ les clés sur la table.",
+  "À l’époque, ~ _ toujours un chapeau pour sortir.",
+  "Demain, ~ _ un manteau pour sortir.",
+  "S’il faisait froid, ~ _ un pull.",
+  "Il faut que ~ _ la table."]}
+];
+
+/* Verbs added to the original 18. Two more optional fields:
+   note  explains the irregular forms (not used for the passé composé)
+   alt   [a, b]: also accept the spelling with a replaced by b (1990 reform) */
+var PARTIR = "Pattern of partir, sortir, dormir: the singular drops the last consonant of the stem (je pars), the plural keeps it (nous partons).";
+var ADDED = [
+{ inf:"donner", en:"to give", pres:"donne donnes donne donnons donnez donnent", subj:"donne donnes donne donnions donniez donnent", pp:"donné", imp:"donn", fut:"donner", ex:[
+  "En ce moment, ~ _ des cours de français.",
+  "Hier, ~ _ un livre à Marie.",
+  "Avant, ~ _ des cours tous les samedis.",
+  "Demain, ~ _ la réponse au directeur.",
+  "Si c’était possible, ~ _ plus d’argent aux associations.",
+  "Il faut que ~ _ une réponse avant ce soir."]},
+{ inf:"demander", en:"to ask", pres:"demande demandes demande demandons demandez demandent", subj:"demande demandes demande demandions demandiez demandent", pp:"demandé", imp:"demand", fut:"demander", ex:[
+  "En ce moment, ~ _ souvent de l’aide.",
+  "Hier, ~ _ l’addition au serveur.",
+  "À l’époque, ~ _ toujours conseil à Paul.",
+  "Demain, ~ _ une augmentation.",
+  "Si c’était plus simple, ~ _ un remboursement.",
+  "Il faut que ~ _ l’autorisation."]},
+{ inf:"penser", en:"to think", pres:"pense penses pense pensons pensez pensent", subj:"pense penses pense pensions pensiez pensent", pp:"pensé", imp:"pens", fut:"penser", ex:[
+  "En ce moment, ~ _ beaucoup aux vacances.",
+  "Hier soir, tout à coup, ~ _ à une solution.",
+  "À l’époque, ~ _ souvent à l’avenir.",
+  "Demain, pendant l’examen, ~ _ à bien respirer.",
+  "S’il y avait moins de travail, ~ _ plus souvent aux vacances.",
+  "Il faut que ~ _ à fermer la porte."]},
+{ inf:"travailler", en:"to work", pres:"travaille travailles travaille travaillons travaillez travaillent", subj:"travaille travailles travaille travaillions travailliez travaillent", pp:"travaillé", imp:"travaill", fut:"travailler", ex:[
+  "En ce moment, ~ _ à la maison.",
+  "Hier, ~ _ jusqu’à 20 h.",
+  "À l’époque, ~ _ dans un restaurant.",
+  "L’année prochaine, ~ _ à Lyon.",
+  "Si le bureau était plus près, ~ _ sur place.",
+  "Il faut que ~ _ moins."]},
+{ inf:"habiter", en:"to live (somewhere)", pres:"habite habites habite habitons habitez habitent", subj:"habite habites habite habitions habitiez habitent", pp:"habité", imp:"habit", fut:"habiter", ex:[
+  "En ce moment, ~ _ à Bruxelles.",
+  "De 2010 à 2015, ~ _ à Paris.",
+  "À l’époque, ~ _ à la campagne.",
+  "L’année prochaine, ~ _ près de la mer.",
+  "Si les loyers étaient moins chers, ~ _ au centre-ville.",
+  "C’est dommage que ~ _ si loin."]},
+{ inf:"jouer", en:"to play", pres:"joue joues joue jouons jouez jouent", subj:"joue joues joue jouions jouiez jouent", pp:"joué", imp:"jou", fut:"jouer", ex:[
+  "En ce moment, ~ _ aux cartes.",
+  "Samedi dernier, ~ _ au tennis pendant deux heures.",
+  "Avant, ~ _ au foot tous les dimanches.",
+  "Demain, ~ _ aux échecs avec Paul.",
+  "S’il faisait beau, ~ _ dehors.",
+  "Il faut que ~ _ moins fort."]},
+{ inf:"arriver", en:"to arrive", pres:"arrive arrives arrive arrivons arrivez arrivent", subj:"arrive arrives arrive arrivions arriviez arrivent", pp:"arrivé", aux:"être", imp:"arriv", fut:"arriver", ex:[
+  "En ce moment, ~ _ toujours en retard.",
+  "Hier, ~ _ à la gare à midi.",
+  "Avant, ~ _ toujours en retard, mais plus maintenant.",
+  "Demain, ~ _ à 9 h.",
+  "Si le train roulait plus vite, ~ _ avant midi.",
+  "Il faut que ~ _ à l’heure."]},
+{ inf:"rester", en:"to stay", pres:"reste restes reste restons restez restent", subj:"reste restes reste restions restiez restent", pp:"resté", aux:"être", imp:"rest", fut:"rester", ex:[
+  "En ce moment, ~ _ à la maison le soir.",
+  "Hier, ~ _ au lit toute la journée.",
+  "Avant, ~ _ au bureau tous les soirs jusqu’à 20 h.",
+  "Demain, ~ _ à la maison.",
+  "S’il pleuvait, ~ _ à l’intérieur.",
+  "Il vaut mieux que ~ _ ici."]},
+{ inf:"manger", en:"to eat", pres:"mange manges mange mangeons mangez mangent", subj:"mange manges mange mangions mangiez mangent", pp:"mangé", imp:"mange", fut:"manger", note:"Spelling: g becomes ge before a and o, to keep the soft sound (nous mangeons, je mangeais, but nous mangions).", ex:[
+  "En ce moment, ~ _ moins de viande.",
+  "Hier soir, ~ _ une pizza.",
+  "Avant, ~ _ à la cantine tous les midis.",
+  "Demain, ~ _ au restaurant.",
+  "Si c’était moins cher, ~ _ plus souvent au restaurant.",
+  "Il faut que ~ _ plus de légumes."]},
+{ inf:"commencer", en:"to start", pres:"commence commences commence commençons commencez commencent", subj:"commence commences commence commencions commenciez commencent", pp:"commencé", imp:"commenç", fut:"commencer", note:"Spelling: c becomes ç before a and o, to keep the soft sound (nous commençons, je commençais, but nous commencions).", ex:[
+  "En ce moment, ~ _ le travail à 8 h.",
+  "Hier, ~ _ un nouveau livre.",
+  "À l’époque, ~ _ les cours à 8 h tous les jours.",
+  "Demain, ~ _ un nouveau travail.",
+  "Si tout était prêt, ~ _ tout de suite.",
+  "Il faut que ~ _ sans attendre."]},
+{ inf:"acheter", en:"to buy", pres:"achète achètes achète achetons achetez achètent", subj:"achète achètes achète achetions achetiez achètent", pp:"acheté", imp:"achet", fut:"achèter", note:"Spelling: e becomes è when the next syllable has a silent e (j’achète, j’achèterai, but nous achetons).", ex:[
+  "En ce moment, ~ _ tout en ligne.",
+  "Hier, ~ _ du pain et du fromage.",
+  "Avant, ~ _ le journal tous les matins.",
+  "L’année prochaine, ~ _ une voiture.",
+  "Si c’était moins cher, ~ _ cet appartement.",
+  "Il faut que ~ _ du lait."]},
+{ inf:"appeler", en:"to call", pres:"appelle appelles appelle appelons appelez appellent", subj:"appelle appelles appelle appelions appeliez appellent", pp:"appelé", imp:"appel", fut:"appeller", note:"Spelling: the l doubles before a silent e (j’appelle, j’appellerai, but nous appelons).", ex:[
+  "En ce moment, ~ _ Marie tous les soirs.",
+  "Hier, ~ _ le médecin.",
+  "Avant, ~ _ Paul tous les dimanches.",
+  "Demain, ~ _ la banque.",
+  "S’il y avait un problème, ~ _ la police.",
+  "Il faut que ~ _ un taxi."]},
+{ inf:"préférer", en:"to prefer", pres:"préfère préfères préfère préférons préférez préfèrent", subj:"préfère préfères préfère préférions préfériez préfèrent", pp:"préféré", imp:"préfér", fut:"préférer", alt:["préférer","préfèrer"], note:"Spelling: the second é becomes è before a silent ending (je préfère, but nous préférons).", ex:[
+  "En ce moment, ~ _ le thé au café.",
+  "Hier, à cause de la pluie, ~ _ rester à la maison.",
+  "À l’époque, ~ _ la ville à la campagne.",
+  "Demain, s’il pleut, ~ _ sûrement prendre le bus.",
+  "Si c’était possible, ~ _ partir plus tard.",
+  "C’est normal que ~ _ les vacances au travail."]},
+{ inf:"choisir", en:"to choose", pres:"choisis choisis choisit choisissons choisissez choisissent", subj:"choisisse choisisses choisisse choisissions choisissiez choisissent", pp:"choisi", imp:"choisiss", fut:"choisir", ex:[
+  "En ce moment, ~ _ les photos pour l’album.",
+  "Hier, ~ _ un cadeau pour Marie.",
+  "Avant, ~ _ toujours le même dessert.",
+  "Demain, ~ _ la couleur des murs.",
+  "S’il y avait le choix, ~ _ la chambre avec balcon.",
+  "Il faut que ~ _ une date."]},
+{ inf:"partir", en:"to leave", pres:"pars pars part partons partez partent", subj:"parte partes parte partions partiez partent", pp:"parti", aux:"être", imp:"part", fut:"partir", note:PARTIR, ex:[
+  "En ce moment, ~ _ au travail à 7 h.",
+  "Hier, ~ _ à 6 h du matin.",
+  "Avant, ~ _ en vacances tous les étés.",
+  "Demain, ~ _ pour Rome.",
+  "Si c’était possible, ~ _ tout de suite.",
+  "Il faut que ~ _ avant midi."]},
+{ inf:"sortir", en:"to go out", pres:"sors sors sort sortons sortez sortent", subj:"sorte sortes sorte sortions sortiez sortent", pp:"sorti", aux:"être", imp:"sort", fut:"sortir", note:PARTIR, ex:[
+  "En ce moment, ~ _ tous les soirs.",
+  "Samedi dernier, ~ _ avec des amis.",
+  "Avant, ~ _ tous les samedis.",
+  "Demain soir, ~ _ avec des amis.",
+  "S’il faisait moins froid, ~ _ plus souvent.",
+  "Il faut que ~ _ un peu."]},
+{ inf:"dormir", en:"to sleep", pres:"dors dors dort dormons dormez dorment", subj:"dorme dormes dorme dormions dormiez dorment", pp:"dormi", imp:"dorm", fut:"dormir", note:PARTIR, ex:[
+  "En ce moment, ~ _ très mal.",
+  "Hier, ~ _ jusqu’à midi.",
+  "Hier à 23 h, ~ _ quand le téléphone a sonné.",
+  "Demain, ~ _ à l’hôtel.",
+  "S’il y avait moins de bruit, ~ _ mieux.",
+  "Il faut que ~ _ huit heures par nuit."]},
+{ inf:"ouvrir", en:"to open", pres:"ouvre ouvres ouvre ouvrons ouvrez ouvrent", subj:"ouvre ouvres ouvre ouvrions ouvriez ouvrent", pp:"ouvert", imp:"ouvr", fut:"ouvrir", note:"Ends in -ir but takes the -er endings in the présent (j’ouvre, nous ouvrons).", ex:[
+  "En ce moment, ~ _ le magasin à 9 h.",
+  "Hier, ~ _ un compte à la banque.",
+  "Avant, ~ _ la fenêtre tous les matins.",
+  "Demain, ~ _ les cadeaux.",
+  "S’il faisait moins froid, ~ _ la fenêtre.",
+  "Il faut que ~ _ la porte."]},
+{ inf:"répondre", en:"to answer", pres:"réponds réponds répond répondons répondez répondent", subj:"réponde répondes réponde répondions répondiez répondent", pp:"répondu", imp:"répond", fut:"répondr", ex:[
+  "En ce moment, ~ _ à tous les messages.",
+  "Hier, ~ _ à la lettre du directeur.",
+  "Avant, ~ _ toujours au téléphone, mais plus maintenant.",
+  "Demain, ~ _ à toutes les questions.",
+  "Si la question était plus claire, ~ _ tout de suite.",
+  "Il faut que ~ _ à ce message."]},
+{ inf:"perdre", en:"to lose", pres:"perds perds perd perdons perdez perdent", subj:"perde perdes perde perdions perdiez perdent", pp:"perdu", imp:"perd", fut:"perdr", ex:[
+  "En ce moment, ~ _ beaucoup de temps.",
+  "Hier, ~ _ les clés de la maison.",
+  "Avant, ~ _ toujours au tennis, mais plus maintenant.",
+  "Demain, sans plan, ~ _ du temps.",
+  "Si la réunion était plus courte, ~ _ moins de temps.",
+  "Il ne faut pas que ~ _ ce document."]},
+{ inf:"comprendre", en:"to understand", pres:"comprends comprends comprend comprenons comprenez comprennent", subj:"comprenne comprennes comprenne comprenions compreniez comprennent", pp:"compris", imp:"compren", fut:"comprendr", note:"Conjugated like prendre.", ex:[
+  "Maintenant, ~ _ mieux la règle.",
+  "Hier, grâce au professeur, ~ _ enfin la règle.",
+  "À l’époque, ~ _ mal le français.",
+  "Un jour, ~ _ tous les films en français.",
+  "Si le professeur parlait moins vite, ~ _ mieux.",
+  "Il faut que ~ _ la règle."]},
+{ inf:"apprendre", en:"to learn", pres:"apprends apprends apprend apprenons apprenez apprennent", subj:"apprenne apprennes apprenne apprenions appreniez apprennent", pp:"appris", imp:"appren", fut:"apprendr", note:"Conjugated like prendre.", ex:[
+  "En ce moment, ~ _ le français.",
+  "Hier, ~ _ dix nouveaux mots.",
+  "À l’époque, ~ _ des poèmes à l’école.",
+  "L’année prochaine, ~ _ l’espagnol.",
+  "S’il y avait plus de temps, ~ _ aussi l’italien.",
+  "Il faut que ~ _ ces verbes."]},
+{ inf:"écrire", en:"to write", pres:"écris écris écrit écrivons écrivez écrivent", subj:"écrive écrives écrive écrivions écriviez écrivent", pp:"écrit", imp:"écriv", fut:"écrir", ex:[
+  "En ce moment, ~ _ un roman.",
+  "Hier, ~ _ une carte postale à Marie.",
+  "Avant, ~ _ des lettres tous les dimanches.",
+  "Demain, ~ _ un message au directeur.",
+  "S’il y avait plus de temps, ~ _ un livre.",
+  "Il faut que ~ _ la date."]},
+{ inf:"lire", en:"to read", pres:"lis lis lit lisons lisez lisent", subj:"lise lises lise lisions lisiez lisent", pp:"lu", imp:"lis", fut:"lir", ex:[
+  "En ce moment, ~ _ un très bon roman.",
+  "Hier, ~ _ tout le livre en trois heures.",
+  "Avant, ~ _ le journal tous les matins.",
+  "Demain, ~ _ le contrat.",
+  "Si les journées étaient plus longues, ~ _ davantage.",
+  "Il faut que ~ _ ce livre."]},
+{ inf:"boire", en:"to drink", pres:"bois bois boit buvons buvez boivent", subj:"boive boives boive buvions buviez boivent", pp:"bu", imp:"buv", fut:"boir", ex:[
+  "En ce moment, ~ _ trop de café.",
+  "Hier soir, ~ _ un verre de vin.",
+  "Avant, ~ _ du lait tous les matins.",
+  "Demain, ~ _ du champagne à la fête.",
+  "Si le café était moins fort, ~ _ une deuxième tasse.",
+  "Il faut que ~ _ plus d’eau."]},
+{ inf:"connaître", en:"to know (a person, a place)", pres:"connais connais connaît connaissons connaissez connaissent", subj:"connaisse connaisses connaisse connaissions connaissiez connaissent", pp:"connu", imp:"connaiss", fut:"connaîtr", alt:["connaît","connait"], ex:[
+  "Maintenant, ~ _ bien le quartier.",
+  "L’an dernier, ~ _ quelques difficultés.",
+  "À l’époque, ~ _ tous les voisins.",
+  "Dans un an, ~ _ bien la ville.",
+  "Si le village était plus petit, ~ _ tout le monde.",
+  "Il faut que ~ _ les règles du jeu."]},
+{ inf:"croire", en:"to believe", pres:"crois crois croit croyons croyez croient", subj:"croie croies croie croyions croyiez croient", pp:"cru", imp:"croy", fut:"croir", ex:[
+  "En ce moment, ~ _ tout ce que disent les journaux.",
+  "Hier, pendant une seconde, ~ _ à une erreur.",
+  "À l’époque, ~ _ au père Noël.",
+  "Demain, avec ces photos, ~ _ enfin cette histoire.",
+  "Si l’histoire était plus simple, ~ _ Paul.",
+  "C’est dommage que ~ _ ces mensonges."]},
+{ inf:"vivre", en:"to live", pres:"vis vis vit vivons vivez vivent", subj:"vive vives vive vivions viviez vivent", pp:"vécu", imp:"viv", fut:"vivr", ex:[
+  "En ce moment, ~ _ à l’étranger.",
+  "De 2010 à 2015, ~ _ en Italie.",
+  "À l’époque, ~ _ à la campagne.",
+  "Un jour, ~ _ au bord de la mer.",
+  "Si c’était possible, ~ _ à Paris.",
+  "C’est bien que ~ _ près de la gare."]}
+];
+ADDED.forEach(function(v){ v.added = true; });
+VERBS = VERBS.concat(ADDED);
