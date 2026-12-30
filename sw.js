@@ -1,9 +1,9 @@
 /* Offline support: answer from the saved copy at once, refresh it in the background.
    A change to the app therefore shows up the second time it is opened. */
-var CACHE = "verbes-2";
+var CACHE = "verbes-3";
 var FILES = ["./","index.html","style.css","verbs.js","engine.js","app.js","manifest.webmanifest","icon-180.png","icon-512.png"];
 self.addEventListener("install", function(e){
-  e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(FILES); }).then(function(){ return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(FILES.map(function(f){ return new Request(f,{cache:"reload"}); })); }).then(function(){ return self.skipWaiting(); }));
 });
 self.addEventListener("activate", function(e){
   e.waitUntil(caches.keys().then(function(ks){

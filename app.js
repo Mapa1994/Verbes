@@ -13,15 +13,51 @@ function esc(s){ return s.replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":
 function tense(id){ return TENSES.find(function(t){return t.id===id}); }
 function on(sel, fn){ $app.querySelectorAll(sel).forEach(function(el){ el.addEventListener("click", function(){ fn(el); }); }); }
 
-/* French voice */
-var hasVoice = "speechSynthesis" in window;
+/* French voice. iPhones are fussy here:
+   - speak() must run directly in the tap, and cancel() just before it can swallow the speech
+   - some listed voices are not installed and stay silent, so a second try uses another voice
+   - silent mode can mute it, and a web page cannot detect that, hence the hint */
+var hasVoice = "speechSynthesis" in window, speech = null, waiting, hints = 0;
 if (hasVoice) speechSynthesis.getVoices();
+function frenchVoices(){
+  var odd = /eddy|flo\b|grandma|grandpa|reed|rocko|sandy|shelley|jacques/i;    // robotic system voices
+  function rank(v){ return (/^fr.FR/i.test(v.lang)?0:2) + (odd.test(v.name)?4:0) + (v.localService?0:1); }
+  return speechSynthesis.getVoices().filter(function(v){return /^fr/i.test(v.lang)}).sort(function(a,b){return rank(a)-rank(b)});
+}
 function say(text){
   if (!hasVoice) return;
-  speechSynthesis.cancel();
-  var u = new SpeechSynthesisUtterance(text), vs = speechSynthesis.getVoices().filter(function(v){return /^fr/i.test(v.lang)});
-  u.lang = "fr-FR"; u.voice = vs.find(function(v){return /^fr.FR/i.test(v.lang)}) || vs[0] || null; u.rate = .9;
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch(e){}
+  if (speech) speech.over = true;
+  clearTimeout(waiting);                                   // quick double taps: only the last one plays
+  if (speechSynthesis.speaking || speechSynthesis.pending){
+    speechSynthesis.cancel();
+    waiting = setTimeout(function(){ speak(text,0); }, 150);
+  } else speak(text,0);
+}
+function speak(text, attempt){
+  var vs = frenchVoices(), v = attempt ? vs[1] : vs[0], u = new SpeechSynthesisUtterance(text);
+  var me = speech = {u:u, over:false, started:false};       // keeping u alive stops iOS dropping it
+  u.lang = v ? v.lang : "fr-FR"; if (v) u.voice = v;
+  u.rate = .9; u.volume = 1;
+  function failed(why){
+    if (me.over) return;
+    me.over = true;
+    if (!attempt){ speechSynthesis.cancel(); waiting = setTimeout(function(){ if (speech===me) speak(text,1); }, 150); }
+    else toast("Your phone didn’t play the voice ("+why+", "+vs.length+" French voices found).", 9000);
+  }
+  u.onstart = function(){ me.started = true; if (!me.over && hints++<2) toast("Playing. No sound? Switch off silent mode and turn up the volume.", 6000); };
+  u.onend = function(){ me.over = true; };
+  u.onerror = function(e){ if (e.error!=="interrupted" && e.error!=="canceled") failed(e.error||"error"); };
   speechSynthesis.speak(u);
+  if (speechSynthesis.paused) speechSynthesis.resume();
+  setTimeout(function(){ if (!me.started) failed("no start"); }, 2000);
+}
+var toastTimer;
+function toast(msg, ms){
+  var t = document.getElementById("toast");
+  if (!t){ t = document.createElement("div"); t.id="toast"; t.setAttribute("role","status"); document.body.appendChild(t); }
+  t.textContent = msg; t.className = "on";
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.className=""; }, ms);
 }
 
 /* The form as on the sheet: ending in blue, irregular in red. */
